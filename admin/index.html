@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UCA Campus Guide — Admin</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <section id="login-view" class="login hidden">
+    <form id="login-form" class="card login-card">
+      <div class="brand big"><span class="logo">UCA</span> Campus Guide</div>
+      <p class="muted">Admin panel — sign in to manage campus locations, photos and events.</p>
+      <label>Email<input name="email" type="email" required autocomplete="username" /></label>
+      <label>Password<input name="password" type="password" required autocomplete="current-password" /></label>
+      <button class="btn primary" type="submit">Sign in</button>
+      <p id="login-error" class="error"></p>
+    </form>
+  </section>
+
+  <div id="app-view" class="layout hidden">
+    <aside class="sidebar">
+      <div class="brand"><span class="logo">UCA</span> Campus Guide</div>
+      <nav>
+        <a href="#dashboard" data-view="dashboard">Dashboard</a>
+        <a href="#locations" data-view="locations">Locations</a>
+        <a href="#events" data-view="events">Events</a>
+        <a href="/api-docs" target="_blank">API Docs ↗</a>
+      </nav>
+      <div class="sidebar-foot">
+        <div id="who" class="muted small"></div>
+        <button id="logout" class="btn ghost small">Sign out</button>
+      </div>
+    </aside>
+
+    <main>
+      <section id="view-dashboard" class="view">
+        <h1>Dashboard</h1>
+        <p class="muted">UCA Farnham campus — overview of the data the mobile app shows.</p>
+        <div id="stats" class="stats"></div>
+        <div class="grid-2">
+          <div class="card"><h2>Campus map</h2><div id="overview-map" class="map"></div></div>
+          <div class="card"><h2>Locations by category</h2><div id="by-category"></div>
+            <h2 style="margin-top:24px">Upcoming events</h2><div id="upcoming"></div></div>
+        </div>
+      </section>
+
+      <section id="view-locations" class="view hidden">
+        <div class="head-row">
+          <h1>Locations</h1>
+          <div class="row">
+            <input id="loc-search" placeholder="Search locations…" />
+            <select id="loc-filter"><option value="">All categories</option></select>
+            <button id="add-location" class="btn primary">+ Add location</button>
+          </div>
+        </div>
+        <div class="card no-pad"><table id="loc-table"><thead><tr>
+          <th>Name</th><th>Category</th><th>Opening hours</th><th>Photos</th><th></th>
+        </tr></thead><tbody></tbody></table></div>
+      </section>
+
+      <section id="view-events" class="view hidden">
+        <div class="head-row">
+          <h1>Events</h1>
+          <button id="add-event" class="btn primary">+ Add event</button>
+        </div>
+        <div class="card no-pad"><table id="event-table"><thead><tr>
+          <th>Date</th><th>Time</th><th>Title</th><th>Location</th><th></th>
+        </tr></thead><tbody></tbody></table></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="loc-dialog">
+    <form id="loc-form" method="dialog" class="modal">
+      <h2 id="loc-title">Add location</h2>
+      <div class="grid-2">
+        <div>
+          <label>Name<input name="name" required /></label>
+          <label>Category<select name="category" required></select></label>
+          <label>Short description<input name="shortDescription" maxlength="120" /></label>
+          <label>Description<textarea name="description" rows="4"></textarea></label>
+          <label>Opening hours<input name="openingHours" placeholder="Mon–Fri 09:00–17:00" /></label>
+          <div class="row">
+            <label>Floors<input name="floors" type="number" min="1" value="1" /></label>
+            <label class="check"><input name="accessible" type="checkbox" checked /> Step-free access</label>
+          </div>
+          <label>Facilities (comma separated)<input name="facilities" placeholder="wifi, printing, lift" /></label>
+        </div>
+        <div>
+          <label>Position — click the map to set it</label>
+          <div id="pick-map" class="map small-map"></div>
+          <div class="row">
+            <label>Latitude<input name="lat" type="number" step="any" required /></label>
+            <label>Longitude<input name="lng" type="number" step="any" required /></label>
+          </div>
+          <div id="photo-block">
+            <label>Photos</label>
+            <div id="photo-list" class="photos"></div>
+            <input id="photo-input" type="file" accept="image/*" multiple />
+            <p class="muted small">Save the location first, then upload photos from your campus walk.</p>
+          </div>
+        </div>
+      </div>
+      <p id="loc-error" class="error"></p>
+      <div class="row end">
+        <button type="button" class="btn ghost" data-close>Cancel</button>
+        <button type="submit" class="btn primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="event-dialog">
+    <form id="event-form" method="dialog" class="modal narrow">
+      <h2 id="event-title">Add event</h2>
+      <label>Title<input name="title" required /></label>
+      <label>Description<textarea name="description" rows="3"></textarea></label>
+      <div class="row">
+        <label>Date<input name="date" type="date" required /></label>
+        <label>Time<input name="time" type="time" /></label>
+      </div>
+      <label>Location<select name="location"><option value="">— none —</option></select></label>
+      <p id="event-error" class="error"></p>
+      <div class="row end">
+        <button type="button" class="btn ghost" data-close>Cancel</button>
+        <button type="submit" class="btn primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
